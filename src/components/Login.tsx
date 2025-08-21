@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { LoginCredentials } from '../types';
 import './Login.css';
@@ -155,6 +155,10 @@ export const Login: React.FC = () => {
           >
             <strong>Usuário:</strong> user@example.com / 123456
           </p>
+        </div>
+        
+        <div className="register-link">
+          <p>Não tem uma conta? <Link to="/register" className="register-link-text">Registre-se</Link></p>
         </div>
       </div>
     </div>

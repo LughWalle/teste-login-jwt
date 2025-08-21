@@ -3,15 +3,22 @@
     {
       "id": 1,
       "email": "admin@example.com",
-      "password": "123456",
+      "password": "$2b$12$IwqA6kzs8UxQnWaggRZgzeO/zcrqm/FQDcI4gmoxYL9Kh3cx9J66K",
       "name": "Administrador",
       "role": "admin"
     },
     {
       "id": 2,
       "email": "user@example.com",
-      "password": "123456",
+      "password": "$2b$12$0gxOtTsnbpf0xZyJxbVLG.jKAMMVU0aH7dmrB8ZM2fncfvXEQpqKW",
       "name": "Usuário Comum",
+      "role": "user"
+    },
+    {
+      "id": 1755736957341,
+      "name": "LUCIVAL DOS SANTOS FRANCA FILHO",
+      "email": "email@email.com",
+      "password": "$2b$12$3vKVaQBLbxm.IOJIAMRkc.Gztb3I/8wGqnUyYpe9hlIStXGIt/zSK",
       "role": "user"
     }
   ],

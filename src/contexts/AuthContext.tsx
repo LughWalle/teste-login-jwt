@@ -1,12 +1,13 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { authService } from '../services/authService';
-import { User, LoginCredentials, AuthResponse } from '../types';
+import { User, LoginCredentials, RegisterCredentials, AuthResponse } from '../types';
 
 interface AuthContextType {
   user: Omit<User, 'password'> | null;
   isAuthenticated: boolean;
   isLoading: boolean;
   login: (credentials: LoginCredentials) => Promise<AuthResponse>;
+  register: (credentials: RegisterCredentials) => Promise<AuthResponse>;
   logout: () => void;
 }
 
@@ -58,6 +59,23 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
+  const register = async (credentials: RegisterCredentials): Promise<AuthResponse> => {
+    try {
+      const response = await authService.register(credentials);
+      
+      if (response.success && response.user) {
+        setUser(response.user);
+      }
+      
+      return response;
+    } catch (error) {
+      return {
+        success: false,
+        error: 'Erro inesperado durante o registro'
+      };
+    }
+  };
+
   const logout = () => {
     authService.logout();
     setUser(null);
@@ -68,6 +86,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     isAuthenticated: !!user,
     isLoading,
     login,
+    register,
     logout
   };
 

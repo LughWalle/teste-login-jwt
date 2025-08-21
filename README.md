@@ -98,6 +98,9 @@ Após executar os comandos acima:
 ### Sistema de Autenticação
 - Geração de JWT simulado
 - Verificação de token válido
+- Hash de senhas com bcryptjs
+- Persistência de usuários no db.json
+- Validação de credenciais segura
 - Proteção automática de rotas
 - Persistência de sessão no localStorage
 - Logout automático em caso de token inválido

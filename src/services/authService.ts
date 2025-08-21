@@ -1,5 +1,6 @@
 import axios from 'axios';
-import { User, LoginCredentials, AuthResponse, DashboardResponse, DashboardData, RecentActivity } from '../types';
+import bcrypt from 'bcryptjs';
+import { User, LoginCredentials, RegisterCredentials, AuthResponse, DashboardResponse, DashboardData, RecentActivity } from '../types';
 
 const API_BASE_URL = 'http://localhost:3001';
 
@@ -42,11 +43,19 @@ class AuthService {
       const users: User[] = response.data;
       
       // Verificar credenciais
-      const user = users.find(u => 
-        u.email === credentials.email && u.password === credentials.password
-      );
+      const user = users.find(u => u.email === credentials.email);
       
       if (!user) {
+        return {
+          success: false,
+          error: 'Credenciais inválidas'
+        };
+      }
+
+      // Verificar senha com bcrypt
+      const isPasswordValid = await bcrypt.compare(credentials.password, user.password);
+      
+      if (!isPasswordValid) {
         return {
           success: false,
           error: 'Credenciais inválidas'
@@ -72,6 +81,76 @@ class AuthService {
           name: user.name,
           email: user.email,
           role: user.role
+        },
+        token
+      };
+
+    } catch (error) {
+      return {
+        success: false,
+        error: 'Erro ao conectar com o servidor'
+      };
+    }
+  }
+
+  async register(credentials: RegisterCredentials): Promise<AuthResponse> {
+    try {
+      // Buscar usuários existentes para verificar se o email já está em uso
+      const response = await axios.get(`${API_BASE_URL}/users`);
+      const users: User[] = response.data;
+      
+      // Verificar se o email já está em uso
+      const existingUser = users.find(u => u.email === credentials.email);
+      if (existingUser) {
+        return {
+          success: false,
+          error: 'Este email já está em uso'
+        };
+      }
+
+      // Hash da senha com bcrypt
+      const saltRounds = 12;
+      const hashedPassword = await bcrypt.hash(credentials.password, saltRounds);
+
+      // Criar novo usuário
+      const newUser: User = {
+        id: Date.now(), // ID único baseado no timestamp
+        name: credentials.name,
+        email: credentials.email,
+        password: hashedPassword, // Senha hasheada
+        role: 'user' // Role padrão para novos usuários
+      };
+
+      // Salvar usuário no db.json usando json-server
+      try {
+        await axios.post(`${API_BASE_URL}/users`, newUser);
+      } catch (saveError) {
+        console.error('Erro ao salvar usuário:', saveError);
+        return {
+          success: false,
+          error: 'Erro ao criar conta. Tente novamente.'
+        };
+      }
+
+      // Gerar JWT e fazer login automático
+      const token = this.generateSimpleJWT(newUser);
+      
+      // Salvar token e dados do usuário
+      localStorage.setItem(this.tokenKey, token);
+      localStorage.setItem(this.userKey, JSON.stringify({
+        id: newUser.id,
+        name: newUser.name,
+        email: newUser.email,
+        role: newUser.role
+      }));
+
+      return {
+        success: true,
+        user: {
+          id: newUser.id,
+          name: newUser.name,
+          email: newUser.email,
+          role: newUser.role
         },
         token
       };
